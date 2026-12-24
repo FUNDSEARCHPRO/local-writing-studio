@@ -1,6 +1,34 @@
 """Run with python -B test_community.py in a fresh process."""
 import os, tempfile, runpy, tkinter as tk
 from pathlib import Path
+from unittest.mock import patch
+
+def check_stream_reply():
+    import localai
+
+    client = localai.Local('synthetic')
+    updates = []
+    client.on_live = updates.append
+    first = b'{"message":{"content":"Paper "},"done":false}'
+    partial = b'{"message":{"content":"skies"},"done":false}'
+    final = b'{"message":{"content":"skies"},"done":true}'
+
+    # Advance far enough to publish a live update without sleeping.
+    with patch('localai.time.monotonic', side_effect=[10, 11]):
+        try:
+            client.stream_reply([first, partial])
+        except RuntimeError as exc:
+            assert 'Generation interrupted before completion' in str(exc)
+        else:
+            raise AssertionError('Accepted an incomplete reply')
+    assert updates == [(2, 2.0), None]
+
+    updates.clear()
+    with patch('localai.time.monotonic', side_effect=[10, 11]):
+        reply = client.stream_reply([first, final])
+    assert reply['message']['content'] == 'Paper skies'
+    assert updates == [(2, 2.0), None]
+
 
 def smoke():
     import localai, writer, formats, revision
@@ -37,4 +65,5 @@ def smoke():
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
         os.environ['LOCALAPPDATA']=tmp
+        check_stream_reply()
         smoke()
