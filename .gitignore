@@ -1,0 +1,34 @@
+*
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/workflows/
+!/.github/ISSUE_TEMPLATE/bug.md
+!/.github/ISSUE_TEMPLATE/feature.md
+!/.github/pull_request_template.md
+!/.github/workflows/test.yml
+!/.gitignore
+!/BACKLOG.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/ESPANOL.md
+!/Iniciar en espanol.cmd
+!/LICENSE
+!/NOTICES.md
+!/README.md
+!/SECURITY.md
+!/Setup.cmd
+!/Start Community.cmd
+!/activity.py
+!/community.pyw
+!/continuity.py
+!/editor.py
+!/formats.py
+!/language.py
+!/localai.py
+!/requirements.txt
+!/revision.py
+!/studio-en.png
+!/studio-es.png
+!/test_community.py
+!/test_long.py
+!/writer.py
