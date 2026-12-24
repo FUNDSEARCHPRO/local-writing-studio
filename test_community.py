@@ -30,6 +30,22 @@ def check_stream_reply():
     assert updates == [(2, 2.0), None]
 
 
+def check_long_title_folders():
+    import localai, writer
+
+    # The folder slug stops before the only difference between these titles.
+    prefix = 'The-Clockwork-Gardens-of-Silverbrook-Book-'
+    assert len(prefix) == 42
+    titles = [prefix + 'One', prefix + 'Two']
+    paths = [
+        writer.create(writer.BOOKS, title, 'Example', 'Fiction',
+                      'A garden clock loses an hour.', 1, 300, localai.MODELS[0], '')
+        for title in titles
+    ]
+    assert not paths[0].samefile(paths[1])
+    assert [writer.read(path)['title'] for path in paths] == titles
+
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -66,4 +82,5 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
+        check_long_title_folders()
         smoke()
