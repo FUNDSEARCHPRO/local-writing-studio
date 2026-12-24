@@ -19,3 +19,4 @@ jobs:
         env:
           STUDIO_LANG: es
       - run: python -B test_long.py
+      - run: python -B test_remote_models.py -v
