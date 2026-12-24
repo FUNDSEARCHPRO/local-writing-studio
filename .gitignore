@@ -32,3 +32,4 @@
 !/test_community.py
 !/test_long.py
 !/writer.py
+!/test_remote_models.py
