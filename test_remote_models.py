@@ -12,6 +12,25 @@ import localai
 
 
 class RemoteModelTests(unittest.TestCase):
+    def test_installed_filters_embedding_models_and_cloud_tags(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.dict(os.environ, {"OLLAMA_MODELS": tmp}),
+            mock.patch.object(localai, "MODELS", ["fallback-model:latest"]),
+        ):
+            library = Path(tmp) / "manifests" / "registry.ollama.ai" / "library"
+            for model, tag in (
+                ("fixture-text", "latest"),
+                ("fixture-embed", "latest"),
+                ("fixture-text", "cloud"),
+                ("fixture-text", "preview-CLOUD"),
+            ):
+                manifest = library / model / tag
+                manifest.parent.mkdir(parents=True, exist_ok=True)
+                manifest.write_text("{}", encoding="utf-8")
+
+            self.assertEqual(localai.installed(), ["fixture-text:latest"])
+
     def test_start_rejects_remote_models_without_followup_requests(self):
         for remote_field in ("remote_host", "remote_model"):
             with self.subTest(remote_field=remote_field):
