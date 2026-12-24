@@ -1,5 +1,18 @@
 # Local Writing Studio · Community Edition
 
+## Seven days, one useful change · December 24–30, 2026
+
+**First pull request?** Try a small test or documentation fix. No GPU, model download or paid account needed for these tasks. Participation is voluntary and unpaid. Contributions stay welcome after the event.
+
+**¿Tu primera contribución?** Puedes empezar con [una guía de esquemas en español](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/39) o [mensajes de validación](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/1). No necesitas una GPU ni descargar modelos. Comenta en la tarea antes de empezar. Usa solo ejemplos inventados.
+
+1. Pick an unclaimed [beginner issue](https://github.com/FUNDSEARCHPRO/local-writing-studio/labels/good%20first%20issue). Check recent comments first. Try [text imports](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/29), [backup history](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/35) or [a bug report example](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/44).
+2. Comment with your plan. For docs, open the file on GitHub, use the pencil, preview your edit and propose the change in a fork. For code, fork and clone the public repo and make a branch.
+3. For an offline example on Windows with Python 3.14, run `python -B test_remote_models.py -v` in the repo folder with port 11584 free. For document tests, follow Setup.cmd and the Development section below. Use synthetic data only.
+4. Open a focused pull request against main. Link the issue, explain what changed and include the result of your check. Remove personal paths and never upload documents or model files. See [the review guide](CONTRIBUTING.md) and [a merged example](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/26).
+
+[Community contributors and their work](CONTRIBUTORS.md)
+
 Plan a book, draft one chapter at a time and compare revisions in a Windows desktop app. Use local Ollama models for writing, review and editing. No hosted AI account is required.
 
 [Inicio en español](ESPANOL.md) · [Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md)
