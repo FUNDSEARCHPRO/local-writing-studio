@@ -24,7 +24,7 @@ def smoke():
         b['chapters'][0].update(parts=['The kite drifted back into the garden.'], state='Drafted')
         writer.save(p,b)
         app.load(p)
-        assert app.path == p
+        assert app.path.samefile(p)
         writer.export_text(p,b)
         dest = formats.export(p,b)
         for ext in ('pdf','docx'):
