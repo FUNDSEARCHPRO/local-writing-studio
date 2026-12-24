@@ -1,0 +1,52 @@
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+os.environ.setdefault("LOCALAPPDATA", tempfile.gettempdir())
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import localai
+
+
+class RemoteModelTests(unittest.TestCase):
+    def test_start_rejects_remote_models_without_followup_requests(self):
+        for remote_field in ("remote_host", "remote_model"):
+            with self.subTest(remote_field=remote_field):
+                process = mock.Mock()
+                process.poll.return_value = None
+                tags = [{"name": "cloud-model", remote_field: "remote"}]
+                with (
+                    mock.patch.object(localai.subprocess, "CREATE_NO_WINDOW", 0, create=True),
+                    mock.patch.object(localai.subprocess, "Popen", return_value=process) as popen,
+                    mock.patch.object(localai.Local, "call", return_value={"models": tags}) as call,
+                ):
+                    with self.assertRaisesRegex(ValueError, "unavailable locally"):
+                        localai.Local("cloud-model").start()
+
+                    popen.assert_called_once()
+                    self.assertEqual([call_arg.args[0] for call_arg in call.call_args_list], ["tags"])
+
+    def test_switch_rejects_remote_models_before_show_or_unload(self):
+        process = mock.Mock()
+        process.poll.return_value = None
+        with (
+            mock.patch.object(localai, "MODELS", ["local-model", "cloud-model"]),
+            mock.patch.object(
+                localai.Local,
+                "call",
+                return_value={"models": [{"name": "cloud-model", "remote_model": "remote"}]},
+            ) as call,
+        ):
+            local = localai.Local("local-model")
+            local.p = process
+            with self.assertRaisesRegex(ValueError, "Missing local model"):
+                local.switch("cloud-model")
+
+            self.assertEqual([call_arg.args[0] for call_arg in call.call_args_list], ["tags"])
+
+
+if __name__ == "__main__":
+    unittest.main()
