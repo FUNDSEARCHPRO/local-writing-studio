@@ -1,5 +1,7 @@
 # Local Writing Studio · Edición comunitaria
 
+**¿Quieres colaborar?** [Elige una tarea para principiantes](README.md#first-contribution) o consulta [la guía para enviar tu primer aporte](CONTRIBUTING.md). Puedes participar en español sin instalar un modelo.
+
 ![Interfaz en español con un ejemplo ficticio](studio-es.png)
 
 ## Primeros pasos
