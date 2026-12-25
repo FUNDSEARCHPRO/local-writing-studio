@@ -1,17 +1,27 @@
 # Local Writing Studio · Community Edition
 
-## Seven days, one useful change · December 24–30, 2026
+<a id="first-contribution"></a>
+## Founding 20 · Tu primera contribución
 
-**First pull request?** Try a small test or documentation fix. No GPU, model download or paid account needed for these tasks. Participation is voluntary and unpaid. Contributions stay welcome after the event.
+Help writers draft and revise books offline in English and Spanish. The first 20 external volunteers with a meaningful merged PR earn [founding recognition and an optional badge](FOUNDERS.md). [See progress and contributor credits](CONTRIBUTORS.md).
 
-**¿Tu primera contribución?** Puedes empezar con [una guía de esquemas en español](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/39) o [mensajes de validación](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/1). No necesitas una GPU ni descargar modelos. Comenta en la tarea antes de empezar. Usa solo ejemplos inventados.
+Ayuda a mejorar una aplicación para escribir libros sin conexión. Los primeros 20 colaboradores externos con un aporte aceptado recibirán un reconocimiento. Puedes participar en español. **Volunteer only · Participación voluntaria y sin remuneración.**
 
-1. Pick an unclaimed [beginner issue](https://github.com/FUNDSEARCHPRO/local-writing-studio/labels/good%20first%20issue). Check recent comments first. Try [text imports](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/29), [backup history](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/35) or [a bug report example](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/44).
-2. Comment with your plan. For docs, open the file on GitHub, use the pencil, preview your edit and propose the change in a fork. For code, fork and clone the public repo and make a branch.
-3. For an offline example on Windows with Python 3.14, run `python -B test_remote_models.py -v` in the repo folder with port 11584 free. For document tests, follow Setup.cmd and the Development section below. Use synthetic data only.
-4. Open a focused pull request against main. Link the issue, explain what changed and include the result of your check. Remove personal paths and never upload documents or model files. See [the review guide](CONTRIBUTING.md) and [a merged example](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/26).
+### Pick one task · Elige una tarea
 
-[Community contributors and their work](CONTRIBUTORS.md)
+| Start here · Para empezar | Estimate · Tiempo aprox. | What to show · Ejemplo |
+|---|---|---|
+| [Spanish guide · Guía en español #39](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/39) | 20–30 min | Tres títulos ficticios y el resultado de repetir uno. |
+| [Bilingual glossary · Glosario #51](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/51) | 30–45 min | Pair each label with its Spanish equivalent and purpose. |
+| [First project · Primer proyecto #54](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/54) | 30–45 min | Save a fictional book and show how to reopen it on Windows. |
+| [First PR guide · Guía de GitHub #55](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/55) | 30–45 min | Walk through a fork and include a fictional test report. |
+| [Python test · Prueba de Python #49](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/49) | 20–40 min | Change one chapter and check the other stays empty. |
+
+No GPU or model download required. Estimates exclude setup. Check comments and linked PRs before starting. If available, comment **“I’ll take this and verify it by …”**. If claimed, [choose another beginner issue](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+no%3Aassignee+comments%3A0).
+
+No necesitas GPU ni descargar modelos. Revisa los comentarios y las propuestas antes de empezar. Si está libre, comenta **«Me gustaría hacerlo. Lo comprobaré así…»**. [Cómo enviar tu aporte](CONTRIBUTING.md).
+
+**Already contributed?** If someone asks how to get involved, share [this starter table](https://github.com/FUNDSEARCHPRO/local-writing-studio#first-contribution) with them. No mass messages or unsolicited tags. ¿Alguien te preguntó cómo participar? Comparte esta tabla con esa persona.
 
 Plan a book, draft one chapter at a time and compare revisions in a Windows desktop app. Use local Ollama models for writing, review and editing. No hosted AI account is required.
 
