@@ -1,5 +1,12 @@
 # Community contributors
 
+**7 of 20 contributors · 35% · 13 to go**  
+**7 de 20 colaboradores · Faltan 13**
+
+As of 2026-12-25, [9 merged pull requests](https://github.com/FUNDSEARCHPRO/local-writing-studio/pulls?q=is%3Apr+is%3Amerged) in the last 12 months came from seven distinct external contributors. We exclude the owner, bots and internal accounts. Repeat contributions are always welcome and count once per person.
+
+[Founding 20 recognition, certificates and profile badge](FOUNDERS.md) · [Choose a first task](README.md#first-contribution)
+
 Thank you to the volunteers whose work has reached the main branch. We use public GitHub handles and link to the work so future contributors can learn from it.
 
 | Contributor | Contribution | Why it matters |
