@@ -12,6 +12,22 @@ import localai
 
 
 class RemoteModelTests(unittest.TestCase):
+    def test_invalid_stream_json_clears_live_status(self):
+        client = localai.Local("synthetic")
+        updates = []
+        client.on_live = updates.append
+        stream = iter([
+            b'{"message":{"content":"Blue "}}',
+            b'{"message":{"content":"kite"}}',
+            b'{"message":',
+        ])
+
+        with mock.patch.object(localai.time, "monotonic", side_effect=[10, 11]):
+            with self.assertRaisesRegex(RuntimeError, "Invalid response from local model"):
+                client.stream_reply(stream)
+
+        self.assertEqual(updates, [(2, 2.0), None])
+
     def test_installed_filters_embedding_models_and_cloud_tags(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
