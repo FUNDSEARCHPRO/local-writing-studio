@@ -46,6 +46,26 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_outline_titles():
+    import localai, writer
+
+    def create(outline):
+        return writer.create(writer.BOOKS, 'Lantern Lake', 'Example', 'Fiction',
+                             'Two boats follow a light.', 2, 300, localai.MODELS[0], '', outline)
+
+    before = set(writer.BOOKS.glob('*'))
+    try:
+        create('First Light\n  FIRST light  ')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Accepted duplicate chapter titles')
+    assert set(writer.BOOKS.glob('*')) == before
+
+    path = create('First Light\n  Last Light  ')
+    assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
+
+
 def check_paragraph_joining():
     import writer
 
@@ -63,6 +83,21 @@ def check_paragraph_joining():
     # The separator never becomes a trailing line.
     assert joined.count('\n\n') == 2
     assert not joined.endswith('\n')
+
+
+def check_word_count_whitespace():
+    import writer
+
+    # Empty and whitespace-only text has no words, whatever the whitespace.
+    assert writer.wc('') == 0
+    assert writer.wc('   ') == 0
+    assert writer.wc('\t\n  \r\n') == 0
+    # Runs of spaces count as one separator, as the issue asks.
+    assert writer.wc('uno  dos') == 2
+    # Tabs and newlines separate words too, and edge whitespace is ignored.
+    assert writer.wc('  uno\tdos\ntres  ') == 3
+    # Accented words are ordinary words.
+    assert writer.wc('el niño comió jamón') == 4
 
 
 def smoke():
@@ -102,5 +137,7 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_outline_titles()
         check_paragraph_joining()
+        check_word_count_whitespace()
         smoke()
