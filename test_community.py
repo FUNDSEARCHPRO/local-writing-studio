@@ -46,6 +46,26 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_outline_titles():
+    import localai, writer
+
+    def create(outline):
+        return writer.create(writer.BOOKS, 'Lantern Lake', 'Example', 'Fiction',
+                             'Two boats follow a light.', 2, 300, localai.MODELS[0], '', outline)
+
+    before = set(writer.BOOKS.glob('*'))
+    try:
+        create('First Light\n  FIRST light  ')
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('Accepted duplicate chapter titles')
+    assert set(writer.BOOKS.glob('*')) == before
+
+    path = create('First Light\n  Last Light  ')
+    assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
+
+
 def check_word_count_whitespace():
     import writer
 
@@ -98,5 +118,6 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_outline_titles()
         check_word_count_whitespace()
         smoke()
