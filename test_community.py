@@ -85,6 +85,30 @@ def check_paragraph_joining():
     assert not joined.endswith('\n')
 
 
+def check_markdown_export():
+    import localai, writer
+
+    path = writer.create(writer.BOOKS, 'A Mar\u00e9 de Papel', 'J\u00falia Exemplo',
+                         'Fiction', 'Three invented scenes.', 3, 300,
+                         localai.MODELS[0], '', 'Farol\nCais\nManh\u00e3')
+    book = writer.read(path)
+    for chapter, parts in zip(book['chapters'], [
+        ['A luz acendeu.', 'O vento mudou de dire\u00e7\u00e3o.'],
+        ['O barco chegou.', 'Ningu\u00e9m saiu do cais.'],
+        ['O dia clareou.', 'J\u00falia ouviu o sino.'],
+    ]):
+        chapter.update(parts=parts, state='Drafted')
+
+    writer.export_text(path, book)
+    actual = (path / 'Manuscript.md').read_text(encoding='utf-8')
+    assert actual == (
+        '# A Mar\u00e9 de Papel\n\nJ\u00falia Exemplo\n\n'
+        '## 1. Farol\n\nA luz acendeu.\n\nO vento mudou de dire\u00e7\u00e3o.\n\n'
+        '## 2. Cais\n\nO barco chegou.\n\nNingu\u00e9m saiu do cais.\n\n'
+        '## 3. Manh\u00e3\n\nO dia clareou.\n\nJ\u00falia ouviu o sino.'
+    )
+
+
 def check_word_count_whitespace():
     import writer
 
@@ -140,4 +164,5 @@ if __name__=='__main__':
         check_outline_titles()
         check_paragraph_joining()
         check_word_count_whitespace()
+        check_markdown_export()
         smoke()
