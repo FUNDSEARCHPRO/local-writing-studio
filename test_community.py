@@ -66,6 +66,25 @@ def check_outline_titles():
     assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
 
 
+def check_paragraph_joining():
+    import writer
+
+    # A chapter without paragraphs has no text at all.
+    assert writer.text({'parts': []}) == ''
+    # One paragraph is returned unchanged.
+    single = 'The harbour bell rang once.'
+    assert writer.text({'parts': [single]}) == single
+    # Three paragraphs keep their order and are separated by one blank line.
+    joined = writer.text({'parts': ['The tide turned.',
+                                   'A lamp lit the pier.',
+                                   'The ferry left at dawn.']})
+    assert joined == ('The tide turned.\n\nA lamp lit the pier.\n\n'
+                      'The ferry left at dawn.')
+    # The separator never becomes a trailing line.
+    assert joined.count('\n\n') == 2
+    assert not joined.endswith('\n')
+
+
 def check_word_count_whitespace():
     import writer
 
@@ -119,5 +138,6 @@ if __name__=='__main__':
         check_stream_reply()
         check_long_title_folders()
         check_outline_titles()
+        check_paragraph_joining()
         check_word_count_whitespace()
         smoke()
