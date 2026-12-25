@@ -46,6 +46,21 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_word_count_whitespace():
+    import writer
+
+    # Empty and whitespace-only text has no words, whatever the whitespace.
+    assert writer.wc('') == 0
+    assert writer.wc('   ') == 0
+    assert writer.wc('\t\n  \r\n') == 0
+    # Runs of spaces count as one separator, as the issue asks.
+    assert writer.wc('uno  dos') == 2
+    # Tabs and newlines separate words too, and edge whitespace is ignored.
+    assert writer.wc('  uno\tdos\ntres  ') == 3
+    # Accented words are ordinary words.
+    assert writer.wc('el niño comió jamón') == 4
+
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -83,4 +98,5 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_word_count_whitespace()
         smoke()
