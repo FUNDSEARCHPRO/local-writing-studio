@@ -41,6 +41,19 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 5. Use **Plan only** to inspect the outline. Select **One chapter** to test your model. Save manual edits before continuing. **Start / Resume** drafts remaining chapters. Uncheck automatic editing to review the first draft yourself. Pause waits for the current model operation. Keep Windows awake during long runs.
 6. **Check manuscript** highlights potential issues. **Second draft** keeps revisions separately. **Export** creates Word and PDF files. Open the book folder for chapter text, Markdown and review notes.
 
+## Uninstall safely
+
+There is no separate uninstaller, and you do not need one. The app runs from the folder you extracted it into, so removing it is a matter of backing up your work and deleting that folder.
+
+1. **Back up your projects first.** Copy your book project folders, and any exported manuscripts, to a safe place outside the app folder. If you are not sure where a project lives, open it in the app and check before you delete anything.
+2. Close Local Writing Studio.
+3. Delete the folder you extracted the app into, including `Setup.cmd`, `Start Community.cmd` and `Iniciar en espanol.cmd`. This also removes the local environment that `Setup.cmd` created inside that folder.
+4. Delete any shortcuts you made to the launchers.
+
+**What not to delete:** Python, Ollama and your downloaded Ollama models are shared with other programs and were not installed by this app. Leave them in place unless you are removing them for other reasons. If you do want to remove a model, do it through Ollama, not by deleting app files.
+
+Your backed up projects are plain folders, so you can reinstall later by extracting the app again and opening the project from its backed up location.
+
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
