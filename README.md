@@ -41,6 +41,16 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 5. Use **Plan only** to inspect the outline. Select **One chapter** to test your model. Save manual edits before continuing. **Start / Resume** drafts remaining chapters. Uncheck automatic editing to review the first draft yourself. Pause waits for the current model operation. Keep Windows awake during long runs.
 6. **Check manuscript** highlights potential issues. **Second draft** keeps revisions separately. **Export** creates Word and PDF files. Open the book folder for chapter text, Markdown and review notes.
 
+## Windows setup errors
+
+**Python is not found.** Install Python from python.org, tick the option to add Python to PATH, then close and reopen the folder before running `Setup.cmd` again.
+
+**Tk is unavailable.** The desktop app needs Tk, which is included with the standard Windows Python installer. If you installed a minimal Python, reinstall it with the tcl/tk option selected, then run `Setup.cmd` again.
+
+**The virtual environment is missing.** Run `Setup.cmd` once from the extracted folder before using `Start Community.cmd`. If setup was interrupted, delete the partly created environment folder inside the app folder and run `Setup.cmd` again.
+
+Do not move the app folder while it is running. If you move it later, run `Setup.cmd` again in the new location.
+
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
