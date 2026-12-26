@@ -27,7 +27,7 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 
 [Inicio en español](ESPANOL.md) · [Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md)
 
-![English writing workspace with an invented lighthouse story](studio-en.png)
+![Local Writing Studio toolbar in English with Author, Editor, and Reviewer model selectors, an intensity selector, and buttons for creating, opening, planning, starting, pausing, reviewing, and exporting a book](studio-en.png)
 
 ## Run the 1.0 release candidate
 
