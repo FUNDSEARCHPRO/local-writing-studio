@@ -109,6 +109,22 @@ def check_markdown_export():
     )
 
 
+def check_short_chapter_warning():
+    import localai, writer
+
+    path = writer.create(writer.BOOKS, 'Rain', 'Example', 'Fiction',
+                         'An invented storm.', 1, 150, localai.MODELS[0], '', 'Clouds')
+    book = writer.read(path)
+    # New projects require at least 150 words. Use 100 only for the export calculation.
+    book['words'] = 100
+    for count, expected in [(69, True), (70, False), (71, False)]:
+        book['chapters'][0].update(parts=[' '.join(['rain'] * count)], state='Drafted')
+        writer.export_text(path, book)
+        review = (path / 'Review.md').read_text(encoding='utf-8')
+        assert f'| {count} words' in review, count
+        assert ('Short of requested length.' in review) == expected, count
+
+
 def check_word_count_whitespace():
     import writer
 
@@ -165,4 +181,5 @@ if __name__=='__main__':
         check_paragraph_joining()
         check_word_count_whitespace()
         check_markdown_export()
+        check_short_chapter_warning()
         smoke()
