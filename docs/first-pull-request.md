@@ -58,12 +58,15 @@ Check this diff carefully. It should show only your intended change, with no unr
 
 ## 6. Run the tests
 
-Run the full test suite and the syntax check before you commit:
+Run the project's test files before you commit. On Windows, from the repository root, using the virtual environment from the README, run:
 
-```bash
-python -m unittest discover -v
-python -m py_compile writer.py editor.py community.pyw
+```powershell
+.venv\Scripts\python.exe -B test_community.py
+.venv\Scripts\python.exe -B test_long.py
+.venv\Scripts\python.exe -B test_remote_models.py -v
 ```
+
+These are the test files the project's CI runs on Windows. For a documentation only change, also preview the rendered text and check that every link and instruction still points where you expect.
 
 If a test fails, note the test name and the first line of the error. Fix failures caused by your change. If a failure also happens on a clean `main`, say so in your pull request instead of hiding it.
 
@@ -84,7 +87,7 @@ On GitHub, open a pull request from your branch into `main` of the original repo
 
 A test report can be as simple as this fictional example:
 
-> Ran `python -m unittest discover -v`: all tests passed. Ran `python -m py_compile writer.py editor.py community.pyw`: no errors. No real manuscripts or personal data were used; I tested with a made up sample text.
+> Ran `.venv\Scripts\python.exe -B test_community.py`, `.venv\Scripts\python.exe -B test_long.py` and `.venv\Scripts\python.exe -B test_remote_models.py -v`: all tests passed. I also previewed the rendered text and checked the links. No real manuscripts or personal data were used; I tested with a made up sample text.
 
 Never paste real manuscripts, private notes, tokens, or screenshots containing personal data into an issue or pull request. Use fictional sample text instead.
 
