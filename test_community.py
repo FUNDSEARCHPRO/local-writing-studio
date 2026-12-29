@@ -66,6 +66,18 @@ def check_outline_titles():
     assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
 
 
+def check_outline_overrides_chapter_count():
+    import localai, writer
+
+    titles = ['The Signal', 'Low Tide', 'Safe Harbor']
+    path = writer.create(writer.BOOKS, 'Beacon Bay', 'Example', 'Fiction',
+                         'A sailor follows a beacon.', 5, 300, localai.MODELS[0], '',
+                         '\n\n'.join(titles))
+    book = writer.read(path)
+    assert book['n'] == 3
+    assert [c['title'] for c in book['chapters']] == titles
+
+
 def check_paragraph_joining():
     import writer
 
@@ -178,6 +190,7 @@ if __name__=='__main__':
         check_stream_reply()
         check_long_title_folders()
         check_outline_titles()
+        check_outline_overrides_chapter_count()
         check_paragraph_joining()
         check_word_count_whitespace()
         check_markdown_export()
