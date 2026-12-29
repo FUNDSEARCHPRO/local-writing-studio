@@ -41,6 +41,17 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 5. Use **Plan only** to inspect the outline. Select **One chapter** to test your model. Save manual edits before continuing. **Start / Resume** drafts remaining chapters. Uncheck automatic editing to review the first draft yourself. Pause waits for the current model operation. Keep Windows awake during long runs.
 6. **Check manuscript** highlights potential issues. **Second draft** keeps revisions separately. **Export** creates Word and PDF files. Open the book folder for chapter text, Markdown and review notes.
 
+### Which Markdown file should I open?
+
+Both files are written to the book folder when the draft text is exported.
+
+| File | What to look for | Fictional example |
+|---|---|---|
+| `Manuscript.md` | The book title, author and numbered chapters that already contain prose. | Read the scene in Chapter 1, “The Floating Post Office”, as part of the book. |
+| `Review.md` | Draft status, each planned chapter’s state and word count, recorded issues, short-chapter warnings and lines marked for checking. | Chapter 2, “The Rowboat”, may be queued with 0 words; look here to see what remains to draft or review. |
+
+Review notes are prompts for your own checks, not independent fact-checking.
+
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
