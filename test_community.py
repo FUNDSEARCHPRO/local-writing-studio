@@ -46,6 +46,29 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_chapter_word_limits(root):
+    import writer
+
+    def create(n, words):
+        return writer.create(root, 'Moon Ferry', 'Example', 'Fiction',
+                             'A ferry sails to the moon.', n, words, 'synthetic', '')
+
+    for n, words in [(1, 150), (60, 10000)]:
+        path = create(n, words)
+        assert path.is_dir()
+        book = writer.read(path)
+        assert (book['n'], book['words']) == (n, words)
+        assert not writer.chapters(book)
+
+    for n, words in [(0, 300), (61, 300), (2, 149), (2, 10001)]:
+        try:
+            create(n, words)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f'Accepted {n} chapters with {words} words per chapter')
+
+
 def check_outline_titles():
     import localai, writer
 
@@ -177,6 +200,7 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_chapter_word_limits(Path(tmp))
         check_outline_titles()
         check_paragraph_joining()
         check_word_count_whitespace()
