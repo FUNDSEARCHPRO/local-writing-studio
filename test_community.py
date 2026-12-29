@@ -66,6 +66,30 @@ def check_outline_titles():
     assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
 
 
+def check_chapter_initial_state():
+    import writer
+
+    first = writer.chapter('Low Tide', 'Find the lost bell.')
+    second = writer.chapter('Nightfall', 'Guide the ferry home.')
+
+    assert first['title'] == 'Low Tide'
+    assert first['goal'] == 'Find the lost bell.'
+    assert second['title'] == 'Nightfall'
+    assert second['goal'] == 'Guide the ferry home.'
+    for chapter in (first, second):
+        assert chapter['state'] == 'Queued'
+        assert chapter['memory'] == ''
+        assert chapter['parts'] == []
+        assert chapter['issues'] == []
+
+    first['parts'].append('A brass bell lay in the sand.')
+    first['issues'].append('Explain how the bell got there.')
+    assert first['parts'] == ['A brass bell lay in the sand.']
+    assert first['issues'] == ['Explain how the bell got there.']
+    assert second['parts'] == []
+    assert second['issues'] == []
+
+
 def check_paragraph_joining():
     import writer
 
@@ -178,6 +202,7 @@ if __name__=='__main__':
         check_stream_reply()
         check_long_title_folders()
         check_outline_titles()
+        check_chapter_initial_state()
         check_paragraph_joining()
         check_word_count_whitespace()
         check_markdown_export()
