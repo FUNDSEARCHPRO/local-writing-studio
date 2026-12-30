@@ -163,6 +163,26 @@ def check_repeated_prose():
     assert writer.problem(control, seen) == ''
 
 
+def check_empty_chapter_numbering():
+    import writer
+
+    # A middle chapter with no paragraphs keeps the numbers of its neighbours.
+    book = {'chapters': [
+        writer.chapter('First Light', 'Open on the harbour.'),
+        writer.chapter('Silent Cargo', 'Hold this chapter empty.'),
+        writer.chapter('Last Light', 'Close on the harbour.'),
+    ]}
+    book['chapters'][0]['parts'] = ['The lantern swayed on the pier.']
+    book['chapters'][2]['parts'] = ['The ferry left before dawn.', 'Its wake faded.']
+    assert writer.chapters(book) == [
+        (1, 'First Light', 'The lantern swayed on the pier.'),
+        (3, 'Last Light', 'The ferry left before dawn.\n\nIts wake faded.'),
+    ]
+    # A book whose chapters are all empty has no chapter entries.
+    empty = {'chapters': [writer.chapter(t, 'Keep empty.') for t in ('One', 'Two', 'Three')]}
+    assert writer.chapters(empty) == []
+
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -204,6 +224,7 @@ if __name__=='__main__':
         check_paragraph_joining()
         check_word_count_whitespace()
         check_repeated_prose()
+        check_empty_chapter_numbering()
         check_markdown_export()
         check_short_chapter_warning()
         smoke()
