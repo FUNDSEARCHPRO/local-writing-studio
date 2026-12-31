@@ -160,6 +160,33 @@ def check_empty_chapter_numbering():
     assert writer.chapters(empty) == []
 
 
+def check_pdf_source():
+    import formats
+    from PIL import Image, ImageDraw
+    from reportlab.pdfgen.canvas import Canvas
+
+    sentence = 'The ferry left the harbour at dawn.'
+    with tempfile.TemporaryDirectory() as folder:
+        scan = Path(folder) / 'scan.pdf'
+        image = Image.new('RGB', (320, 60), 'white')
+        ImageDraw.Draw(image).text((8, 12), sentence, fill='black')
+        pdf = Canvas(str(scan))
+        pdf.drawInlineImage(image, 40, 700)
+        pdf.save()
+        try:
+            formats.source(scan)
+        except ValueError as exc:
+            assert 'OCR' in str(exc)
+        else:
+            raise AssertionError('Accepted an image-only PDF without OCR')
+
+        readable = Path(folder) / 'readable.pdf'
+        pdf = Canvas(str(readable))
+        pdf.drawString(40, 700, sentence)
+        pdf.save()
+        assert formats.source(readable) == sentence
+
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -203,4 +230,5 @@ if __name__=='__main__':
         check_empty_chapter_numbering()
         check_markdown_export()
         check_short_chapter_warning()
+        check_pdf_source()
         smoke()
