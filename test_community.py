@@ -140,6 +140,29 @@ def check_word_count_whitespace():
     assert writer.wc('el niño comió jamón') == 4
 
 
+def check_repeated_prose():
+    import writer
+
+    passage = (
+        'The little ferry left the harbour at dawn. Mira carried a basket of apples '
+        'to the upper deck and watched the fishing boats head towards the island. '
+        'By the time the bell rang, the sun had cleared the hills and a line of '
+        'bright windows appeared along the shore.'
+    )
+    control = (
+        'In the workshop, a carpenter opened a drawer of brass hinges. Each piece '
+        'needed a different screw, so he sorted them into shallow trays. A customer '
+        'had asked for a cabinet with folding doors, and the first sketch lay pinned '
+        'beside the bench under a small green lamp.'
+    )
+    assert writer.wc(passage) > 45 and writer.wc(control) > 45
+    assert writer.problem(passage, set()) == ''
+    assert writer.problem(passage + '\n\n' + passage, set()) == 'Repeated prose'
+    seen = set(writer.grams(passage))
+    assert writer.problem(passage, seen) == 'Repeated prose'
+    assert writer.problem(control, seen) == ''
+
+
 def check_empty_chapter_numbering():
     import writer
 
@@ -227,6 +250,7 @@ if __name__=='__main__':
         check_outline_titles()
         check_paragraph_joining()
         check_word_count_whitespace()
+        check_repeated_prose()
         check_empty_chapter_numbering()
         check_markdown_export()
         check_short_chapter_warning()
