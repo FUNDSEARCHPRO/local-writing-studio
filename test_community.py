@@ -85,6 +85,16 @@ def check_paragraph_joining():
     assert not joined.endswith('\n')
 
 
+def check_utf8_text_import(folder):
+    import formats
+
+    sentence = 'Lucía found a tiny moon in her teacup.'
+    for encoding in ('utf-8', 'utf-8-sig'):
+        path = folder / f'{encoding}.txt'
+        path.write_text(sentence, encoding=encoding)
+        assert formats.source(path) == sentence, encoding
+
+
 def check_markdown_export():
     import localai, writer
 
@@ -252,6 +262,7 @@ if __name__=='__main__':
         check_word_count_whitespace()
         check_repeated_prose()
         check_empty_chapter_numbering()
+        check_utf8_text_import(Path(tmp))
         check_markdown_export()
         check_short_chapter_warning()
         check_pdf_source()
