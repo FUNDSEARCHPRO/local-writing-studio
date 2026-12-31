@@ -1,7 +1,7 @@
 """Run with python -B test_community.py in a fresh process."""
 import os, tempfile, runpy, tkinter as tk
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 def check_stream_reply():
     import localai
@@ -44,6 +44,34 @@ def check_long_title_folders():
     ]
     assert not paths[0].samefile(paths[1])
     assert [writer.read(path)['title'] for path in paths] == titles
+
+
+def check_read_only_project():
+    import writer
+
+    path = writer.create(writer.BOOKS, 'The Last Ferry', 'Example', 'Fiction',
+                         'A ferry crosses the bay.', 1, 300, 'fixture', '', 'Departure')
+    saved = writer.read(path)
+    saved['chapters'][0].update(parts=['The ferry left at dawn.'], state='Drafted')
+    writer.save(path, saved)
+    book_file = path / 'book.json'
+    original = book_file.read_bytes()
+
+    edited = writer.read(path)
+    edited['chapters'][0]['parts'] = ['The ferry left at dusk.']
+    denied = PermissionError('Permission denied for book.json')
+    with patch('writer.os.replace', side_effect=denied) as replace, patch('writer.time.sleep'):
+        try:
+            writer.save(path, edited)
+        except PermissionError as exc:
+            # Studio displays the exception text in its error dialog.
+            assert 'Permission denied' in str(exc) and 'book.json' in str(exc)
+        else:
+            raise AssertionError('Save appeared to succeed in a read-only project')
+
+    replace.assert_called_with(ANY, book_file)
+    assert book_file.read_bytes() == original
+    assert writer.read(path) == saved
 
 
 def check_outline_titles():
@@ -257,6 +285,7 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_read_only_project()
         check_outline_titles()
         check_paragraph_joining()
         check_word_count_whitespace()
