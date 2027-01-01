@@ -12,10 +12,10 @@ Ayuda a mejorar una aplicación para escribir libros sin conexión. Los primeros
 | Start here · Para empezar | Estimate · Tiempo aprox. | What to show · Ejemplo |
 |---|---|---|
 | [Spanish guide · Guía en español #39](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/39) | 20–30 min | Tres títulos ficticios y el resultado de repetir uno. |
-| [Bilingual glossary · Glosario #51](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/51) | 30–45 min | Pair each label with its Spanish equivalent and purpose. |
+| [Privacy-safe bug report · Informe bilingüe #44](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/44) | 20–30 min | Write a fictional bug report in English and Spanish without exposing private information. |
 | [First project · Primer proyecto #54](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/54) | 30–45 min | Save a fictional book and show how to reopen it on Windows. |
-| [First PR guide · Guía de GitHub #55](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/55) | 30–45 min | Walk through a fork and include a fictional test report. |
-| [Python test · Prueba de Python #49](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/49) | 20–40 min | Change one chapter and check the other stays empty. |
+| [Backup and restore · Copia de seguridad #4](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/4) | 30–45 min | Document backing up and restoring a fictional book safely. |
+| [Python test · Prueba de Python #11](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/11) | 20–40 min | Mock a busy local port and verify the safeguard without starting Ollama. |
 
 No GPU or model download required. Estimates exclude setup. Check comments and linked PRs before starting. If available, comment **“I’ll take this and verify it by …”**. If claimed, [choose another beginner issue](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+no%3Aassignee+comments%3A0).
 
