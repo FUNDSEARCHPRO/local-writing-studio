@@ -248,6 +248,38 @@ def check_pdf_source():
         assert formats.source(readable) == sentence
 
 
+def check_access_retries():
+    import writer
+
+    # Two busy-file failures are retried without sleeping for real.
+    attempts = []
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise PermissionError('file in use')
+        return 'saved'
+
+    with patch('writer.time.sleep') as sleep:
+        assert writer.access(flaky) == 'saved'
+    assert len(attempts) == 3
+    assert sleep.call_count == 2
+
+    # An unrelated error propagates on the first attempt.
+    calls = []
+    def broken():
+        calls.append(1)
+        raise ValueError('unexpected failure')
+
+    with patch('writer.time.sleep') as sleep:
+        try:
+            writer.access(broken)
+        except ValueError as exc:
+            assert str(exc) == 'unexpected failure'
+        else:
+            raise AssertionError('Let an unrelated error through')
+    assert calls == [1]
+    assert sleep.call_count == 0
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -295,4 +327,5 @@ if __name__=='__main__':
         check_markdown_export()
         check_short_chapter_warning()
         check_pdf_source()
+        check_access_retries()
         smoke()
