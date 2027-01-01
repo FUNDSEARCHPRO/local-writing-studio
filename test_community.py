@@ -1,5 +1,5 @@
 """Run with python -B test_community.py in a fresh process."""
-import os, tempfile, runpy, tkinter as tk
+import json, os, tempfile, runpy, tkinter as tk
 from pathlib import Path
 from unittest.mock import ANY, patch
 
@@ -74,6 +74,25 @@ def check_read_only_project():
     assert writer.read(path) == saved
 
 
+def check_history_preserves_previous_save():
+    import writer
+
+    original_brief = 'A baker finds a map in a flour sack.'
+    updated_brief = 'The map leads the baker to a hidden mill.'
+    path = writer.create(writer.BOOKS, 'The Hidden Mill', 'Example', 'Fiction',
+                         original_brief, 1, 300, 'fixture', '')
+    book = writer.read(path)
+    book['brief'] = updated_brief
+    writer.save(path, book, backup=True)
+
+    history = list((path / 'History').glob('*.json'))
+    assert len(history) == 1, history
+    previous = json.loads(history[0].read_text(encoding='utf-8'))
+    current = json.loads((path / 'book.json').read_text(encoding='utf-8'))
+    assert previous['brief'] == original_brief
+    assert current['brief'] == updated_brief
+
+
 def check_outline_titles():
     import localai, writer
 
@@ -92,6 +111,30 @@ def check_outline_titles():
 
     path = create('First Light\n  Last Light  ')
     assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
+
+
+def check_chapter_initial_state():
+    import writer
+
+    first = writer.chapter('Low Tide', 'Find the lost bell.')
+    second = writer.chapter('Nightfall', 'Guide the ferry home.')
+
+    assert first['title'] == 'Low Tide'
+    assert first['goal'] == 'Find the lost bell.'
+    assert second['title'] == 'Nightfall'
+    assert second['goal'] == 'Guide the ferry home.'
+    for chapter in (first, second):
+        assert chapter['state'] == 'Queued'
+        assert chapter['memory'] == ''
+        assert chapter['parts'] == []
+        assert chapter['issues'] == []
+
+    first['parts'].append('A brass bell lay in the sand.')
+    first['issues'].append('Explain how the bell got there.')
+    assert first['parts'] == ['A brass bell lay in the sand.']
+    assert first['issues'] == ['Explain how the bell got there.']
+    assert second['parts'] == []
+    assert second['issues'] == []
 
 
 def check_paragraph_joining():
@@ -248,6 +291,38 @@ def check_pdf_source():
         assert formats.source(readable) == sentence
 
 
+def check_access_retries():
+    import writer
+
+    # Two busy-file failures are retried without sleeping for real.
+    attempts = []
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise PermissionError('file in use')
+        return 'saved'
+
+    with patch('writer.time.sleep') as sleep:
+        assert writer.access(flaky) == 'saved'
+    assert len(attempts) == 3
+    assert sleep.call_count == 2
+
+    # An unrelated error propagates on the first attempt.
+    calls = []
+    def broken():
+        calls.append(1)
+        raise ValueError('unexpected failure')
+
+    with patch('writer.time.sleep') as sleep:
+        try:
+            writer.access(broken)
+        except ValueError as exc:
+            assert str(exc) == 'unexpected failure'
+        else:
+            raise AssertionError('Let an unrelated error through')
+    assert calls == [1]
+    assert sleep.call_count == 0
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -286,7 +361,9 @@ if __name__=='__main__':
         check_stream_reply()
         check_long_title_folders()
         check_read_only_project()
+        check_history_preserves_previous_save()
         check_outline_titles()
+        check_chapter_initial_state()
         check_paragraph_joining()
         check_word_count_whitespace()
         check_repeated_prose()
@@ -295,4 +372,5 @@ if __name__=='__main__':
         check_markdown_export()
         check_short_chapter_warning()
         check_pdf_source()
+        check_access_retries()
         smoke()

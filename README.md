@@ -27,7 +27,7 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 
 [Inicio en español](ESPANOL.md) · [Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md)
 
-![English writing workspace with an invented lighthouse story](studio-en.png)
+![Local Writing Studio toolbar in English with Author, Editor, and Reviewer model selectors, an intensity selector, and buttons for creating, opening, planning, starting, pausing, reviewing, and exporting a book](studio-en.png)
 
 ## Run the 1.0 release candidate
 
@@ -64,7 +64,7 @@ Do not move the application folder while it is running. If you move it later, ru
 
 ### Diagnostics to include in a bug report
 
-If setup still fails, run these commands in a terminal and include the full output of each one in your bug report:
+If setup still fails, run these commands in a terminal. Share only the relevant lines in your bug report. **Before posting, redact sensitive information from diagnostic output and error messages**, including usernames, private paths, model names, manuscript text, and access tokens.
 
 ```bat
 python --version
@@ -73,12 +73,24 @@ ollama --version
 ollama list
 ```
 
-Also include your Windows version and the exact error message you saw.
+Also include your Windows version and the error message with sensitive details removed.
 
 To check Tk, run `python -m tkinter`; a small Tk test window should open. From PowerShell in the app folder, run `Test-Path .\.venv\Scripts\python.exe` to check the local environment was created.
 
 If setup was interrupted, only the local `.venv` folder may be recreated. Leave your projects and the shared Python and Ollama installations alone.
 
+## Uninstall safely
+
+There is no separate uninstaller, and you do not need one. The app runs from the folder you extracted it into.
+
+1. Back up your book projects and exported manuscripts outside the app folder.
+2. Close Local Writing Studio.
+3. Delete the extracted application folder.
+4. Delete any shortcuts you created.
+
+Keep Python, Ollama and your downloaded models if other applications use them.  Your book library is in `%LOCALAPPDATA%\LocalWritingStudioCE\Books`, and deleting the app folder does not remove it. To restore a book, copy it back inside that folder, and verify your backup before removing anything. Deleting the app folder also does not remove Ollama or any models downloaded with it. If you also want to remove a model, run `ollama list` to see the installed models, then `ollama rm <model>` for each model you want to delete.
+
+Your backed-up projects can be reopened after reinstalling the application.
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
