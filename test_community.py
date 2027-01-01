@@ -1,7 +1,7 @@
 """Run with python -B test_community.py in a fresh process."""
-import os, tempfile, runpy, tkinter as tk
+import json, os, tempfile, runpy, tkinter as tk
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 def check_stream_reply():
     import localai
@@ -46,6 +46,53 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_read_only_project():
+    import writer
+
+    path = writer.create(writer.BOOKS, 'The Last Ferry', 'Example', 'Fiction',
+                         'A ferry crosses the bay.', 1, 300, 'fixture', '', 'Departure')
+    saved = writer.read(path)
+    saved['chapters'][0].update(parts=['The ferry left at dawn.'], state='Drafted')
+    writer.save(path, saved)
+    book_file = path / 'book.json'
+    original = book_file.read_bytes()
+
+    edited = writer.read(path)
+    edited['chapters'][0]['parts'] = ['The ferry left at dusk.']
+    denied = PermissionError('Permission denied for book.json')
+    with patch('writer.os.replace', side_effect=denied) as replace, patch('writer.time.sleep'):
+        try:
+            writer.save(path, edited)
+        except PermissionError as exc:
+            # Studio displays the exception text in its error dialog.
+            assert 'Permission denied' in str(exc) and 'book.json' in str(exc)
+        else:
+            raise AssertionError('Save appeared to succeed in a read-only project')
+
+    replace.assert_called_with(ANY, book_file)
+    assert book_file.read_bytes() == original
+    assert writer.read(path) == saved
+
+
+def check_history_preserves_previous_save():
+    import writer
+
+    original_brief = 'A baker finds a map in a flour sack.'
+    updated_brief = 'The map leads the baker to a hidden mill.'
+    path = writer.create(writer.BOOKS, 'The Hidden Mill', 'Example', 'Fiction',
+                         original_brief, 1, 300, 'fixture', '')
+    book = writer.read(path)
+    book['brief'] = updated_brief
+    writer.save(path, book, backup=True)
+
+    history = list((path / 'History').glob('*.json'))
+    assert len(history) == 1, history
+    previous = json.loads(history[0].read_text(encoding='utf-8'))
+    current = json.loads((path / 'book.json').read_text(encoding='utf-8'))
+    assert previous['brief'] == original_brief
+    assert current['brief'] == updated_brief
+
+
 def check_outline_titles():
     import localai, writer
 
@@ -64,6 +111,30 @@ def check_outline_titles():
 
     path = create('First Light\n  Last Light  ')
     assert [c['title'] for c in writer.read(path)['chapters']] == ['First Light', 'Last Light']
+
+
+def check_chapter_initial_state():
+    import writer
+
+    first = writer.chapter('Low Tide', 'Find the lost bell.')
+    second = writer.chapter('Nightfall', 'Guide the ferry home.')
+
+    assert first['title'] == 'Low Tide'
+    assert first['goal'] == 'Find the lost bell.'
+    assert second['title'] == 'Nightfall'
+    assert second['goal'] == 'Guide the ferry home.'
+    for chapter in (first, second):
+        assert chapter['state'] == 'Queued'
+        assert chapter['memory'] == ''
+        assert chapter['parts'] == []
+        assert chapter['issues'] == []
+
+    first['parts'].append('A brass bell lay in the sand.')
+    first['issues'].append('Explain how the bell got there.')
+    assert first['parts'] == ['A brass bell lay in the sand.']
+    assert first['issues'] == ['Explain how the bell got there.']
+    assert second['parts'] == []
+    assert second['issues'] == []
 
 
 def check_outline_overrides_chapter_count():
@@ -95,6 +166,16 @@ def check_paragraph_joining():
     # The separator never becomes a trailing line.
     assert joined.count('\n\n') == 2
     assert not joined.endswith('\n')
+
+
+def check_utf8_text_import(folder):
+    import formats
+
+    sentence = 'Lucía found a tiny moon in her teacup.'
+    for encoding in ('utf-8', 'utf-8-sig'):
+        path = folder / f'{encoding}.txt'
+        path.write_text(sentence, encoding=encoding)
+        assert formats.source(path) == sentence, encoding
 
 
 def check_markdown_export():
@@ -152,6 +233,108 @@ def check_word_count_whitespace():
     assert writer.wc('el niño comió jamón') == 4
 
 
+def check_repeated_prose():
+    import writer
+
+    passage = (
+        'The little ferry left the harbour at dawn. Mira carried a basket of apples '
+        'to the upper deck and watched the fishing boats head towards the island. '
+        'By the time the bell rang, the sun had cleared the hills and a line of '
+        'bright windows appeared along the shore.'
+    )
+    control = (
+        'In the workshop, a carpenter opened a drawer of brass hinges. Each piece '
+        'needed a different screw, so he sorted them into shallow trays. A customer '
+        'had asked for a cabinet with folding doors, and the first sketch lay pinned '
+        'beside the bench under a small green lamp.'
+    )
+    assert writer.wc(passage) > 45 and writer.wc(control) > 45
+    assert writer.problem(passage, set()) == ''
+    assert writer.problem(passage + '\n\n' + passage, set()) == 'Repeated prose'
+    seen = set(writer.grams(passage))
+    assert writer.problem(passage, seen) == 'Repeated prose'
+    assert writer.problem(control, seen) == ''
+
+
+def check_empty_chapter_numbering():
+    import writer
+
+    # A middle chapter with no paragraphs keeps the numbers of its neighbours.
+    book = {'chapters': [
+        writer.chapter('First Light', 'Open on the harbour.'),
+        writer.chapter('Silent Cargo', 'Hold this chapter empty.'),
+        writer.chapter('Last Light', 'Close on the harbour.'),
+    ]}
+    book['chapters'][0]['parts'] = ['The lantern swayed on the pier.']
+    book['chapters'][2]['parts'] = ['The ferry left before dawn.', 'Its wake faded.']
+    assert writer.chapters(book) == [
+        (1, 'First Light', 'The lantern swayed on the pier.'),
+        (3, 'Last Light', 'The ferry left before dawn.\n\nIts wake faded.'),
+    ]
+    # A book whose chapters are all empty has no chapter entries.
+    empty = {'chapters': [writer.chapter(t, 'Keep empty.') for t in ('One', 'Two', 'Three')]}
+    assert writer.chapters(empty) == []
+
+
+def check_pdf_source():
+    import formats
+    from PIL import Image, ImageDraw
+    from reportlab.pdfgen.canvas import Canvas
+
+    sentence = 'The ferry left the harbour at dawn.'
+    with tempfile.TemporaryDirectory() as folder:
+        scan = Path(folder) / 'scan.pdf'
+        image = Image.new('RGB', (320, 60), 'white')
+        ImageDraw.Draw(image).text((8, 12), sentence, fill='black')
+        pdf = Canvas(str(scan))
+        pdf.drawInlineImage(image, 40, 700)
+        pdf.save()
+        try:
+            formats.source(scan)
+        except ValueError as exc:
+            assert 'OCR' in str(exc)
+        else:
+            raise AssertionError('Accepted an image-only PDF without OCR')
+
+        readable = Path(folder) / 'readable.pdf'
+        pdf = Canvas(str(readable))
+        pdf.drawString(40, 700, sentence)
+        pdf.save()
+        assert formats.source(readable) == sentence
+
+
+def check_access_retries():
+    import writer
+
+    # Two busy-file failures are retried without sleeping for real.
+    attempts = []
+    def flaky():
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise PermissionError('file in use')
+        return 'saved'
+
+    with patch('writer.time.sleep') as sleep:
+        assert writer.access(flaky) == 'saved'
+    assert len(attempts) == 3
+    assert sleep.call_count == 2
+
+    # An unrelated error propagates on the first attempt.
+    calls = []
+    def broken():
+        calls.append(1)
+        raise ValueError('unexpected failure')
+
+    with patch('writer.time.sleep') as sleep:
+        try:
+            writer.access(broken)
+        except ValueError as exc:
+            assert str(exc) == 'unexpected failure'
+        else:
+            raise AssertionError('Let an unrelated error through')
+    assert calls == [1]
+    assert sleep.call_count == 0
+
 def smoke():
     import localai, writer, formats, revision
     studio = runpy.run_path('community.pyw')['Studio']
@@ -189,10 +372,18 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_read_only_project()
+        check_history_preserves_previous_save()
         check_outline_titles()
+        check_chapter_initial_state()
         check_outline_overrides_chapter_count()
         check_paragraph_joining()
         check_word_count_whitespace()
+        check_repeated_prose()
+        check_empty_chapter_numbering()
+        check_utf8_text_import(Path(tmp))
         check_markdown_export()
         check_short_chapter_warning()
+        check_pdf_source()
+        check_access_retries()
         smoke()

@@ -12,10 +12,10 @@ Ayuda a mejorar una aplicación para escribir libros sin conexión. Los primeros
 | Start here · Para empezar | Estimate · Tiempo aprox. | What to show · Ejemplo |
 |---|---|---|
 | [Spanish guide · Guía en español #39](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/39) | 20–30 min | Tres títulos ficticios y el resultado de repetir uno. |
-| [Bilingual glossary · Glosario #51](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/51) | 30–45 min | Pair each label with its Spanish equivalent and purpose. |
+| [Privacy-safe bug report · Informe bilingüe #44](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/44) | 20–30 min | Write a fictional bug report in English and Spanish without exposing private information. |
 | [First project · Primer proyecto #54](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/54) | 30–45 min | Save a fictional book and show how to reopen it on Windows. |
-| [First PR guide · Guía de GitHub #55](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/55) | 30–45 min | Walk through a fork and include a fictional test report. |
-| [Python test · Prueba de Python #49](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/49) | 20–40 min | Change one chapter and check the other stays empty. |
+| [Backup and restore · Copia de seguridad #4](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/4) | 30–45 min | Document backing up and restoring a fictional book safely. |
+| [Python test · Prueba de Python #11](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/11) | 20–40 min | Mock a busy local port and verify the safeguard without starting Ollama. |
 
 No GPU or model download required. Estimates exclude setup. Check comments and linked PRs before starting. If available, comment **“I’ll take this and verify it by …”**. If claimed, [choose another beginner issue](https://github.com/FUNDSEARCHPRO/local-writing-studio/issues/?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+no%3Aassignee+comments%3A0).
 
@@ -27,7 +27,7 @@ Plan a book, draft one chapter at a time and compare revisions in a Windows desk
 
 [Inicio en español](ESPANOL.md) · [Contributing](CONTRIBUTING.md) · [Privacy](SECURITY.md)
 
-![English writing workspace with an invented lighthouse story](studio-en.png)
+![Local Writing Studio toolbar in English with Author, Editor, and Reviewer model selectors, an intensity selector, and buttons for creating, opening, planning, starting, pausing, reviewing, and exporting a book](studio-en.png)
 
 ## Run the 1.0 release candidate
 
@@ -52,6 +52,18 @@ Both files are written to the book folder when the draft text is exported.
 
 Review notes are prompts for your own checks, not independent fact-checking.
 
+## Uninstall safely
+
+There is no separate uninstaller, and you do not need one. The app runs from the folder you extracted it into.
+
+1. Back up your book projects and exported manuscripts outside the app folder.
+2. Close Local Writing Studio.
+3. Delete the extracted application folder.
+4. Delete any shortcuts you created.
+
+Keep Python, Ollama and your downloaded models if other applications use them.  Your book library is in `%LOCALAPPDATA%\LocalWritingStudioCE\Books`, and deleting the app folder does not remove it. To restore a book, copy it back inside that folder, and verify your backup before removing anything. Deleting the app folder also does not remove Ollama or any models downloaded with it. If you also want to remove a model, run `ollama list` to see the installed models, then `ollama rm <model>` for each model you want to delete.
+
+Your backed-up projects can be reopened after reinstalling the application.
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
