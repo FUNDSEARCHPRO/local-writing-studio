@@ -61,7 +61,7 @@ There is no separate uninstaller, and you do not need one. The app runs from the
 3. Delete the extracted application folder.
 4. Delete any shortcuts you created.
 
-Keep Python, Ollama and your downloaded models if other applications use them.  Your book library is in `Documents\Local Writing Studio`, and deleting the app folder does not remove it. Deleting the app folder also does not remove Ollama or any models downloaded with it. If you also want to remove a model, run `ollama list` to see the installed models, then `ollama rm <model>` for each model you want to delete.
+Keep Python, Ollama and your downloaded models if other applications use them.  Your book library is in `%LOCALAPPDATA%\LocalWritingStudioCE\Books`, and deleting the app folder does not remove it. To restore a book, copy it back inside that folder, and verify your backup before removing anything. Deleting the app folder also does not remove Ollama or any models downloaded with it. If you also want to remove a model, run `ollama list` to see the installed models, then `ollama rm <model>` for each model you want to delete.
 
 Your backed-up projects can be reopened after reinstalling the application.
 ## Limits
