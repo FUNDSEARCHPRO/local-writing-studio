@@ -1,7 +1,7 @@
 """Run with python -B test_community.py in a fresh process."""
 import os, tempfile, runpy, tkinter as tk
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 def check_stream_reply():
     import localai
@@ -46,6 +46,34 @@ def check_long_title_folders():
     assert [writer.read(path)['title'] for path in paths] == titles
 
 
+def check_read_only_project():
+    import writer
+
+    path = writer.create(writer.BOOKS, 'The Last Ferry', 'Example', 'Fiction',
+                         'A ferry crosses the bay.', 1, 300, 'fixture', '', 'Departure')
+    saved = writer.read(path)
+    saved['chapters'][0].update(parts=['The ferry left at dawn.'], state='Drafted')
+    writer.save(path, saved)
+    book_file = path / 'book.json'
+    original = book_file.read_bytes()
+
+    edited = writer.read(path)
+    edited['chapters'][0]['parts'] = ['The ferry left at dusk.']
+    denied = PermissionError('Permission denied for book.json')
+    with patch('writer.os.replace', side_effect=denied) as replace, patch('writer.time.sleep'):
+        try:
+            writer.save(path, edited)
+        except PermissionError as exc:
+            # Studio displays the exception text in its error dialog.
+            assert 'Permission denied' in str(exc) and 'book.json' in str(exc)
+        else:
+            raise AssertionError('Save appeared to succeed in a read-only project')
+
+    replace.assert_called_with(ANY, book_file)
+    assert book_file.read_bytes() == original
+    assert writer.read(path) == saved
+
+
 def check_outline_titles():
     import localai, writer
 
@@ -85,6 +113,16 @@ def check_paragraph_joining():
     assert not joined.endswith('\n')
 
 
+def check_utf8_text_import(folder):
+    import formats
+
+    sentence = 'Lucía found a tiny moon in her teacup.'
+    for encoding in ('utf-8', 'utf-8-sig'):
+        path = folder / f'{encoding}.txt'
+        path.write_text(sentence, encoding=encoding)
+        assert formats.source(path) == sentence, encoding
+
+
 def check_markdown_export():
     import localai, writer
 
@@ -109,6 +147,22 @@ def check_markdown_export():
     )
 
 
+def check_short_chapter_warning():
+    import localai, writer
+
+    path = writer.create(writer.BOOKS, 'Rain', 'Example', 'Fiction',
+                         'An invented storm.', 1, 150, localai.MODELS[0], '', 'Clouds')
+    book = writer.read(path)
+    # New projects require at least 150 words. Use 100 only for the export calculation.
+    book['words'] = 100
+    for count, expected in [(69, True), (70, False), (71, False)]:
+        book['chapters'][0].update(parts=[' '.join(['rain'] * count)], state='Drafted')
+        writer.export_text(path, book)
+        review = (path / 'Review.md').read_text(encoding='utf-8')
+        assert f'| {count} words' in review, count
+        assert ('Short of requested length.' in review) == expected, count
+
+
 def check_word_count_whitespace():
     import writer
 
@@ -122,6 +176,76 @@ def check_word_count_whitespace():
     assert writer.wc('  uno\tdos\ntres  ') == 3
     # Accented words are ordinary words.
     assert writer.wc('el niño comió jamón') == 4
+
+
+def check_repeated_prose():
+    import writer
+
+    passage = (
+        'The little ferry left the harbour at dawn. Mira carried a basket of apples '
+        'to the upper deck and watched the fishing boats head towards the island. '
+        'By the time the bell rang, the sun had cleared the hills and a line of '
+        'bright windows appeared along the shore.'
+    )
+    control = (
+        'In the workshop, a carpenter opened a drawer of brass hinges. Each piece '
+        'needed a different screw, so he sorted them into shallow trays. A customer '
+        'had asked for a cabinet with folding doors, and the first sketch lay pinned '
+        'beside the bench under a small green lamp.'
+    )
+    assert writer.wc(passage) > 45 and writer.wc(control) > 45
+    assert writer.problem(passage, set()) == ''
+    assert writer.problem(passage + '\n\n' + passage, set()) == 'Repeated prose'
+    seen = set(writer.grams(passage))
+    assert writer.problem(passage, seen) == 'Repeated prose'
+    assert writer.problem(control, seen) == ''
+
+
+def check_empty_chapter_numbering():
+    import writer
+
+    # A middle chapter with no paragraphs keeps the numbers of its neighbours.
+    book = {'chapters': [
+        writer.chapter('First Light', 'Open on the harbour.'),
+        writer.chapter('Silent Cargo', 'Hold this chapter empty.'),
+        writer.chapter('Last Light', 'Close on the harbour.'),
+    ]}
+    book['chapters'][0]['parts'] = ['The lantern swayed on the pier.']
+    book['chapters'][2]['parts'] = ['The ferry left before dawn.', 'Its wake faded.']
+    assert writer.chapters(book) == [
+        (1, 'First Light', 'The lantern swayed on the pier.'),
+        (3, 'Last Light', 'The ferry left before dawn.\n\nIts wake faded.'),
+    ]
+    # A book whose chapters are all empty has no chapter entries.
+    empty = {'chapters': [writer.chapter(t, 'Keep empty.') for t in ('One', 'Two', 'Three')]}
+    assert writer.chapters(empty) == []
+
+
+def check_pdf_source():
+    import formats
+    from PIL import Image, ImageDraw
+    from reportlab.pdfgen.canvas import Canvas
+
+    sentence = 'The ferry left the harbour at dawn.'
+    with tempfile.TemporaryDirectory() as folder:
+        scan = Path(folder) / 'scan.pdf'
+        image = Image.new('RGB', (320, 60), 'white')
+        ImageDraw.Draw(image).text((8, 12), sentence, fill='black')
+        pdf = Canvas(str(scan))
+        pdf.drawInlineImage(image, 40, 700)
+        pdf.save()
+        try:
+            formats.source(scan)
+        except ValueError as exc:
+            assert 'OCR' in str(exc)
+        else:
+            raise AssertionError('Accepted an image-only PDF without OCR')
+
+        readable = Path(folder) / 'readable.pdf'
+        pdf = Canvas(str(readable))
+        pdf.drawString(40, 700, sentence)
+        pdf.save()
+        assert formats.source(readable) == sentence
 
 
 def check_access_retries():
@@ -193,9 +317,15 @@ if __name__=='__main__':
         os.environ['LOCALAPPDATA']=tmp
         check_stream_reply()
         check_long_title_folders()
+        check_read_only_project()
         check_outline_titles()
         check_paragraph_joining()
         check_word_count_whitespace()
+        check_repeated_prose()
+        check_empty_chapter_numbering()
+        check_utf8_text_import(Path(tmp))
         check_markdown_export()
+        check_short_chapter_warning()
+        check_pdf_source()
         check_access_retries()
         smoke()

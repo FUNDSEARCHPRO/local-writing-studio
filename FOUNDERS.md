@@ -99,3 +99,75 @@ We recognize [@forsakenhug](https://github.com/forsakenhug) for contributing **T
 Reconocemos a @forsakenhug por su aporte al proyecto.
 
 [PR #61](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/61) · 2026-12-25 UTC
+
+---
+
+### 08 · @jeremyjpj0916
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@jeremyjpj0916](https://github.com/jeremyjpj0916) for contributing **Test the short chapter warning at the 70 percent boundary**.  
+Reconocemos a @jeremyjpj0916 por su aporte al proyecto.
+
+[PR #64](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/64) · 2026-12-27 UTC
+
+---
+
+### 09 · @THEclaudi1
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@THEclaudi1](https://github.com/THEclaudi1) for contributing **Explain manuscript and review Markdown files**.  
+Reconocemos a @THEclaudi1 por su aporte al proyecto.
+
+[PR #65](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/65) · 2026-12-27 UTC
+
+---
+
+### 10 · @zaiduuxd
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@zaiduuxd](https://github.com/zaiduuxd) for contributing **docs: add first pull request walkthrough**.  
+Reconocemos a @zaiduuxd por su aporte al proyecto.
+
+[PR #66](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/66) · 2026-12-27 UTC
+
+---
+
+### 11 · @magixx259
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@magixx259](https://github.com/magixx259) for contributing **Exercise PDF imports with the same sentence as pixels and text**.  
+Reconocemos a @magixx259 por su aporte al proyecto.
+
+[PR #69](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/69) · 2026-12-31 UTC
+
+---
+
+### 12 · @Sinan2114
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@Sinan2114](https://github.com/Sinan2114) for contributing **Test repeated paragraphs against distinct prose**.  
+Reconocemos a @Sinan2114 por su aporte al proyecto.
+
+[PR #78](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/78) · 2026-12-31 UTC
+
+---
+
+### 13 · @SuNeK9
+
+**Local Writing Studio · Community Edition**  
+Founding Community Contributor · Reconocimiento a la colaboración fundadora
+
+We recognize [@SuNeK9](https://github.com/SuNeK9) for contributing **Test UTF-8 text imports with and without a byte order mark**.  
+Reconocemos a @SuNeK9 por su aporte al proyecto.
+
+[PR #82](https://github.com/FUNDSEARCHPRO/local-writing-studio/pull/82) · 2026-12-31 UTC
