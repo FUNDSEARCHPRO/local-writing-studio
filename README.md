@@ -75,6 +75,10 @@ ollama list
 
 Also include your Windows version and the exact error message you saw.
 
+To check Tk, run `python -m tkinter`; a small Tk test window should open. From PowerShell in the app folder, run `Test-Path .\.venv\Scripts\python.exe` to check the local environment was created.
+
+If setup was interrupted, only the local `.venv` folder may be recreated. Leave your projects and the shared Python and Ollama installations alone.
+
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
