@@ -137,6 +137,18 @@ def check_chapter_initial_state():
     assert second['issues'] == []
 
 
+def check_outline_overrides_chapter_count():
+    import localai, writer
+
+    titles = ['The Signal', 'Low Tide', 'Safe Harbor']
+    path = writer.create(writer.BOOKS, 'Beacon Bay', 'Example', 'Fiction',
+                         'A sailor follows a beacon.', 5, 300, localai.MODELS[0], '',
+                         '\n\n'.join(titles))
+    book = writer.read(path)
+    assert book['n'] == 3
+    assert [c['title'] for c in book['chapters']] == titles
+
+
 def check_paragraph_joining():
     import writer
 
@@ -364,6 +376,7 @@ if __name__=='__main__':
         check_history_preserves_previous_save()
         check_outline_titles()
         check_chapter_initial_state()
+        check_outline_overrides_chapter_count()
         check_paragraph_joining()
         check_word_count_whitespace()
         check_repeated_prose()
