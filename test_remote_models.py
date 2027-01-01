@@ -64,6 +64,22 @@ class RemoteModelTests(unittest.TestCase):
                     popen.assert_called_once()
                     self.assertEqual([call_arg.args[0] for call_arg in call.call_args_list], ["tags"])
 
+    def test_switch_to_current_model_skips_api_calls(self):
+        model = "local-model"
+        process = mock.Mock()
+        process.poll.return_value = None
+        with (
+            mock.patch.object(localai, "MODELS", [model]),
+            mock.patch.object(localai.Local, "call") as call,
+        ):
+            local = localai.Local(model)
+            local.p = process
+
+            local.switch(model)
+
+            call.assert_not_called()
+            self.assertEqual(local.model, model)
+
     def test_switch_rejects_remote_models_before_show_or_unload(self):
         process = mock.Mock()
         process.poll.return_value = None
