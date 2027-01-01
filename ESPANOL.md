@@ -2,7 +2,7 @@
 
 **¿Quieres colaborar?** [Elige una tarea para principiantes](README.md#first-contribution) o consulta [la guía para enviar tu primer aporte](CONTRIBUTING.md). Puedes participar en español sin instalar un modelo.
 
-![Interfaz en español con un ejemplo ficticio](studio-es.png)
+![Barra de herramientas de Local Writing Studio en español con selectores de modelo para Autor, Editor y Revisor, un selector de intensidad y botones para crear, abrir, planificar, iniciar, pausar, revisar y exportar un libro](studio-es.png)
 
 ## Primeros pasos
 
