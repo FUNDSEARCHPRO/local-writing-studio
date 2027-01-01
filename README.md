@@ -62,6 +62,19 @@ Review notes are prompts for your own checks, not independent fact-checking.
 
 Do not move the application folder while it is running. If you move it later, run `Setup.cmd` again in the new location.
 
+### Diagnostics to include in a bug report
+
+If setup still fails, run these commands in a terminal and include the full output of each one in your bug report:
+
+```bat
+python --version
+pip --version
+ollama --version
+ollama list
+```
+
+Also include your Windows version and the exact error message you saw.
+
 ## Limits
 
 Word targets are approximate. Local generation can take several minutes per section. Timings depend on model, context and hardware. Check facts and continuity manually. Scanned PDFs require OCR elsewhere. PDF output uses Windows Georgia fonts. Some progress messages, reports and validation errors are in English. Test with a fictional book before long runs.
