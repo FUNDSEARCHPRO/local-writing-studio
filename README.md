@@ -52,6 +52,33 @@ Both files are written to the book folder when the draft text is exported.
 
 Review notes are prompts for your own checks, not independent fact-checking.
 
+## Windows setup errors
+
+**Python is not found.** Install Python from python.org, select the option to add Python to PATH, then reopen the terminal before running `Setup.cmd` again.
+
+**Tk is unavailable.** Reinstall Python with the Tcl/Tk option selected, then run `Setup.cmd` again.
+
+**The virtual environment is missing.** Run `Setup.cmd` from the extracted application folder before using `Start Community.cmd`.
+
+Do not move the application folder while it is running. If you move it later, run `Setup.cmd` again in the new location.
+
+### Diagnostics to include in a bug report
+
+If setup still fails, run these commands in a terminal. Share only the relevant lines in your bug report. **Before posting, redact sensitive information from diagnostic output and error messages**, including usernames, private paths, model names, manuscript text, and access tokens.
+
+```bat
+python --version
+pip --version
+ollama --version
+ollama list
+```
+
+Also include your Windows version and the error message with sensitive details removed.
+
+To check Tk, run `python -m tkinter`; a small Tk test window should open. From PowerShell in the app folder, run `Test-Path .\.venv\Scripts\python.exe` to check the local environment was created.
+
+If setup was interrupted, only the local `.venv` folder may be recreated. Leave your projects and the shared Python and Ollama installations alone.
+
 ## Uninstall safely
 
 There is no separate uninstaller, and you do not need one. The app runs from the folder you extracted it into.
