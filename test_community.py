@@ -1,5 +1,5 @@
 """Run with python -B test_community.py in a fresh process."""
-import os, tempfile, runpy, tkinter as tk
+import json, os, tempfile, runpy, tkinter as tk
 from pathlib import Path
 from unittest.mock import ANY, patch
 
@@ -72,6 +72,25 @@ def check_read_only_project():
     replace.assert_called_with(ANY, book_file)
     assert book_file.read_bytes() == original
     assert writer.read(path) == saved
+
+
+def check_history_preserves_previous_save():
+    import writer
+
+    original_brief = 'A baker finds a map in a flour sack.'
+    updated_brief = 'The map leads the baker to a hidden mill.'
+    path = writer.create(writer.BOOKS, 'The Hidden Mill', 'Example', 'Fiction',
+                         original_brief, 1, 300, 'fixture', '')
+    book = writer.read(path)
+    book['brief'] = updated_brief
+    writer.save(path, book, backup=True)
+
+    history = list((path / 'History').glob('*.json'))
+    assert len(history) == 1, history
+    previous = json.loads(history[0].read_text(encoding='utf-8'))
+    current = json.loads((path / 'book.json').read_text(encoding='utf-8'))
+    assert previous['brief'] == original_brief
+    assert current['brief'] == updated_brief
 
 
 def check_outline_titles():
@@ -342,6 +361,7 @@ if __name__=='__main__':
         check_stream_reply()
         check_long_title_folders()
         check_read_only_project()
+        check_history_preserves_previous_save()
         check_outline_titles()
         check_chapter_initial_state()
         check_paragraph_joining()
